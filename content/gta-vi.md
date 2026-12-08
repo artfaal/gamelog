@@ -4,6 +4,7 @@ platform: ps5
 store: https://store.playstation.com/en-us/product/EP1004-PPSA01547_00-GTAVISTANDARD001
 genres: [Action, Adventure, Open World]
 hero: media/gta-vi-hero.jpg
+poster: media/gta-vi-poster.jpg
 focus: 76
 shots: [media/gta-vi-vice-city.jpg, media/gta-vi-jason-and-lucia.jpg]  # Rockstar Games, Vice City 27 и Jason and Lucia 14
 finished: 2026-12-06
