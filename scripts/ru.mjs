@@ -1,17 +1,16 @@
 // Русские числа дневника: разряды, склонение и десятичная запятая.
-// Отдельный модуль, потому что правило склонения при дробях неочевидно и проверяется
-// тестами (scripts/test.mjs) — в живом контенте дробных часов сейчас нет.
+// Сумма дробных часов может содержать погрешность в последних разрядах Number.
+// Для форматирования и склонения используем одинаковую точность.
+const numberOptions = { maximumSignificantDigits: 15 };
+const numberFormat = new Intl.NumberFormat("ru-RU", { ...numberOptions, useGrouping: "always" });
+const pluralRules = new Intl.PluralRules("ru-RU", numberOptions);
 
-// Разряды режем узким неразрывным пробелом: часы растут ~500 в год, «1472 ч» читается
-// хуже. Десятичная точка — в запятую: в дневнике всё русским по-русски, «8,5 из 10».
-export const ruNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ").replace(".", ",");
+export const ruNum = n => numberFormat.format(n).replaceAll("\u00a0", "\u202f");
 
 export const plural = (n, one, few, many) => {
-  // дробное число по-русски идёт с родительным единственного: «41,5 часа», а не «часов».
-  // Steam отдаёт наигранное дробным, и половинный час в записи — обычное дело
-  if (!Number.isInteger(Number(n))) return `${ruNum(n)} ${few}`;
-  const m10 = n % 10, m100 = n % 100;
-  return `${ruNum(n)} ${(m100 >= 11 && m100 <= 14) ? many : m10 === 1 ? one : (m10 >= 2 && m10 <= 4) ? few : many}`;
+  // Дробные числа используют родительный единственного «41,5 часа».
+  const forms = { one, few, many, other: few };
+  return `${ruNum(n)} ${forms[pluralRules.select(n)]}`;
 };
 
 export const ruHours = n => plural(n, "час", "часа", "часов");
