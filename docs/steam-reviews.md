@@ -35,7 +35,7 @@ Steam разрешает [русский язык, отрицательные о
 | Brotato | 1942280 | published | 32,6 ч · 2026-10-14 | [14.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/1942280/) |
 | Cataclysm: Dark Days Ahead | 2330750 | skipped | unknown | |
 | Caves of Qud | 333640 | deferred | 6,3 ч · 2026-10-14 | |
-| Crimson Desert | 3321460 | deferred | 44,6 ч · 2026-10-14 | |
+| Crimson Desert | 3321460 | ready | 234,5 ч · 2026-12-08 | |
 | Cyberpunk 2077 | 1091500 | published | 125,0 ч · 2026-10-15 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/1091500/) |
 | Dead Cells | 588650 | published | 47,3 ч · 2026-10-14 | [14.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/588650/) |
 | Disco Elysium | 632470 | published | 55,5 ч · 2026-10-14 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/632470) |
@@ -59,7 +59,9 @@ Steam разрешает [русский язык, отрицательные о
 | S.T.A.L.K.E.R. 2 | 1643320 | skipped | unknown | |
 | Subnautica 2 | 1962700 | published | 9,8 ч · 2026-10-14 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/1962700) |
 
-Caves of Qud ждёт дополнительных часов игры: 2026-10-15 Макс решил не публиковать уже вставленный в форму Steam черновик. Отзыв не отправлен. Crimson Desert ждёт нового захода. Oblivion Remastered и S.T.A.L.K.E.R. 2 исключены из переноса по решению Макса. 2026-10-15 Макс подтвердил, что играл в бесплатную версию Cataclysm: Dark Days Ahead вне Steam; отзыв не переносим. Spider-Man пройден на PS4, времени Steam нет; новый заход в Steam позволит пересмотреть `skipped`. Для Graveyard Keeper II подтверждено время Steam 26,65 ч, тогда как `hours: 20` в записи — оценка Макса. У Drova 34,3 ч в Steam — время за оба захода вместе.
+Caves of Qud ждёт дополнительных часов игры: 2026-10-15 Макс решил не публиковать уже вставленный в форму Steam черновик. Отзыв не отправлен. Oblivion Remastered и S.T.A.L.K.E.R. 2 исключены из переноса по решению Макса. 2026-10-15 Макс подтвердил, что играл в бесплатную версию Cataclysm: Dark Days Ahead вне Steam; отзыв не переносим. Spider-Man пройден на PS4, времени Steam нет; новый заход в Steam позволит пересмотреть `skipped`. Для Graveyard Keeper II подтверждено время Steam 26,65 ч, тогда как `hours: 20` в записи — оценка Макса. У Drova 34,3 ч в Steam — время за оба захода вместе.
+
+У Crimson Desert в «Хронике» два захода. С Максом предстоит согласовать, что из этих записей войдёт в отзыв Steam.
 
 Для Brotato Макс решил не переносить два магазинных кадра (`shots: [4, 0]`) и магазинный клип (`clip: store`): текст записи на них не ссылается. На странице отзыва 2026-10-15 без входа проверены положительная рекомендация, дословный текст сайта, заголовок `[h1]33 часа, и ни одного из них я не планировал.[/h1]` и курсивная строка `[i]Оценка: 7/10[/i]`.
 
