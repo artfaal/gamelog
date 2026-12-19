@@ -75,14 +75,16 @@
   --color-paper:    oklch(13% 0.008 70);
   --color-paper-2:  oklch(16% 0.010 70);
   --color-rule:     oklch(28% 0.010 70);
-  --color-neutral:  oklch(60% 0.010 70);
-  --color-muted:    oklch(72% 0.008 75);
+  --color-neutral:  oklch(68% 0.012 75);
+  --color-muted:    oklch(78% 0.012 75);
+  --color-prose:    oklch(86% 0.012 80);
+  --color-control:  oklch(39% 0.014 75);
   --color-ink:      oklch(94% 0.006 80);
   --color-accent:   oklch(78% 0.14 75);
   --color-focus:    oklch(80% 0.16 75);
   --color-scrim:    oklch(10% 0.008 70);
-  --color-scrim-strong: oklch(10% 0.008 70 / 0.85);
-  --color-scrim-solid:  oklch(11% 0.008 70 / 0.96);
+  --color-scrim-strong: oklch(13% 0.008 70 / 0.91);
+  --color-scrim-solid:  oklch(13% 0.008 70 / 0.98);
   --color-scrim-mid:    oklch(10% 0.008 70 / 0.55);
   --color-scrim-0:      oklch(10% 0.008 70 / 0);
   /* пиктограммы чипов: дата и часы различаются цветом, а не только рисунком */
@@ -109,10 +111,10 @@
   --font-body:    "IBM Plex Sans", system-ui, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, monospace;
 
-  --text-xs:   0.8rem;
+  --text-xs:   0.875rem;
   --text-sm:   0.9rem;
   --text-base: 1rem;
-  --text-prose: 1.125rem;
+  --text-prose: 1.25rem;
   --text-md:   1.25rem;
   --text-lg:   1.5625rem;
   --text-xl:   1.9531rem;
@@ -132,12 +134,16 @@
   --dur-short: 220ms;
 
   --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-md: 12px;
   --z-raised: 10;
   --z-nav: 20;
   --z-overlay: 30;
 
   --pad-x: clamp(1rem, 4vw, 4rem);
+  --frame: max(var(--pad-x), (100vw - 112rem) / 2);
+  --panel: 60rem;
+  --inset: clamp(2rem, 6vw, 6rem);
+  --control-h: 2.75rem;
 }
 
 /* ———— база ———— */
@@ -147,13 +153,18 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-weight: 350;
+  font-weight: 400;
   font-size: var(--text-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 img, video { max-width: 100%; height: auto; display: block; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, select, input { font: inherit; }
+button, select { cursor: pointer; }
+svg { flex-shrink: 0; }
+input { caret-color: var(--color-accent); }
+html:has(dialog[open]) { overflow: hidden; }
 dialog { margin: auto; }
 /* .shelf задаёт себе display: flex ради колоночной раскладки, и этим перебивает
    правило браузера «закрытый dialog не показывать»: авторский стиль сильнее UA
@@ -210,36 +221,30 @@ h2, h3, h4 {
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
-  display: flex;
-  /* переносится: при 200% ни счётчик, ни указатель в строку не влезают,
-     а глобальный overflow-x: clip обрезал бы их молча */
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2xs) var(--space-md);
-  /* safe-area: кнопка полки уехала в шапку, а он был у неё, не у полосы. Под вырезом
-     и скруглением iPhone в альбомной (viewport-fit=cover) съезжали бы и вордмарк, и ☰ */
-  padding: var(--space-sm) max(var(--pad-x), env(safe-area-inset-right))
-           var(--space-sm) max(var(--pad-x), env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 32%) 1fr;
+  align-items: center;
+  gap: var(--space-md);
+  padding: max(var(--space-sm), env(safe-area-inset-top)) max(var(--frame), env(safe-area-inset-right))
+           var(--space-sm) max(var(--frame), env(safe-area-inset-left));
   background: var(--color-scrim-strong);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
   transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
 }
-/* где читатель сейчас: номер записи из общего числа и её название. Текст ставит app.js
-   из того же наблюдателя, что подсвечивает карточку на полке */
-.site-head__now {
-  /* базис 0, а не по содержимому: перенос во флексе считается до сжатия, и длинное имя
-     («19 из 19 · The Elder Scrolls IV: Oblivion Remastered») уносило кнопку полки
-     на вторую строку — при том что многоточие ниже ровно для этого и стоит */
-  flex: 1 1 0;
-  text-align: center;
-  min-width: 0;
+.site-head__tools, .site-head__now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.site-head__tools { justify-content: flex-end; white-space: nowrap; }
+.site-head__now { justify-content: center; min-width: 0; white-space: nowrap; gap: var(--space-xs); }
+#head-index:not(:empty)::before { content: "Запись "; }
+#head-index:not(:empty)::after { content: " ·"; }
+#head-game {
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-muted);
 }
-.site-head__now:empty { display: none; }
 /* шапка не накрывает верх постера: пока читатель едет вниз, она уезжает вместе с
    кнопками-таблетками (класс fabs-away ставит app.js), а на первом движении вверх
    возвращается — вместе с указателем «где я сейчас», который тогда и нужен */
@@ -249,7 +254,8 @@ h2, h3, h4 {
 .wordmark {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: var(--text-md);
+  font-size: 1.875rem;
+  line-height: 1.2;
   white-space: nowrap;
 }
 .site-foot {
@@ -281,59 +287,85 @@ h2, h3, h4 {
 .hero::after {
   content: "";
   position: absolute; inset: 0;
-  background: linear-gradient(to top, var(--color-scrim-mid), var(--color-scrim-0) 55%);
+  background: linear-gradient(to top, var(--color-scrim-strong), var(--color-scrim-mid) 27%, var(--color-scrim-0) 63%);
 }
-.hero .logo, .hero .logo-text {
+/* Логотип едет вместе с записью. Зазор до её верхнего края одинаковый
+   у широкого логотипа, высокого герба и текстового названия. */
+.logo, .logo-text {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: clamp(5rem, 20svh, 12rem);
-  z-index: var(--z-raised);
+  bottom: calc(100% + 2.5rem);
+  max-width: min(64vw, 28rem);
 }
-.hero .logo { max-height: 112px; max-width: min(60vw, 360px); width: auto; object-fit: contain; filter: drop-shadow(0 2px 20px var(--color-scrim)); }
+.logo {
+  max-height: min(16svh, 10rem);
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px var(--color-scrim)) drop-shadow(0 3px 18px var(--color-scrim));
+}
 /* логотип игры нарисован тёмным (logo: dark во фронтматтере): общая тёмная тень
    на светлом арте его не отделяет, а сливает с фоном. Светлая тень двумя слоями —
    плотный ореол по контуру и мягкий разлёт */
-.hero .logo--dark { filter: drop-shadow(0 0 6px oklch(98% 0 0 / 0.9)) drop-shadow(0 2px 24px oklch(96% 0 0 / 0.6)); }
-.hero .logo-text {
-  font-size: var(--text-2xl);
+.logo--dark { filter: drop-shadow(0 0 6px oklch(98% 0 0 / 0.9)) drop-shadow(0 2px 24px oklch(96% 0 0 / 0.6)); }
+.logo-text {
+  font: 700 clamp(2.5rem, 4vw, 4.25rem)/1.04 var(--font-display);
   text-align: center;
-  max-width: 90vw;
-  text-shadow: 0 2px 24px var(--color-scrim);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  max-width: min(85vw, 60rem);
+  text-shadow: 0 2px 5px var(--color-scrim), 0 2px 24px var(--color-scrim);
 }
 
 .body {
   position: relative;
   z-index: var(--z-raised);
   padding: 0 var(--pad-x) var(--space-3xl);
-  margin-top: -14svh;
+  /* На первом экране остаётся место для вердикта, даже с шапкой. */
+  margin-top: max(-40svh, clamp(-28rem, -30svh, -16rem));
   display: grid;
   gap: var(--space-xl);
   justify-items: center;
 }
+@media (min-width: 48.0625rem) {
+  /* На широком экране меньше увеличиваем исходный панорамный арт.
+     С началом текста боковые поля плавно темнеют вместе с прокруткой. */
+  .hero img.bg { height: 90%; mask-image: linear-gradient(#000 72%, transparent); }
+  .logo, .logo-text {
+    left: calc(max(var(--pad-x), (100% - var(--panel)) / 2) + var(--inset));
+    max-width: min(45vw, 28rem);
+    text-align: start;
+  }
+  .logo-text { max-width: min(60vw, 37rem); }
+  .body::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(var(--color-scrim-0), var(--color-scrim-mid) 20rem);
+    pointer-events: none;
+  }
+}
 .glass {
-  /* --w: предел ширины панели. Один на все панели записи: текст, кадры и
-     моменты стоят друг под другом одной колонкой, и разная ширина читается
-     ступенькой. Пустоту справа от текста (абзац держит 75ch) терпим —
-     ровный край стопки важнее */
-  --w: 76rem;
+  width: min(100%, var(--panel));
+  min-width: 0;
   background: var(--color-scrim-strong);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--color-rule);
+  backdrop-filter: blur(12px);
+  border: 1px solid oklch(89% 0.02 75 / 0.16);
   border-radius: var(--radius-md);
   padding: var(--space-lg);
-  width: min(100% - 8rem, var(--w));
 }
-/* мета — лента чипов: каждый кусок самодостаточен, разделители не нужны.
-   Блок с float-заглушкой, а не flex: место под медаль нужно только первой строке,
-   на flex-контейнере паддинг держал бы и все перенесённые строки тоже. */
+.glass .meta, .meta__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs) var(--space-lg);
+}
 .glass .meta {
-  display: block;
-  line-height: 1;
-  margin-bottom: var(--space-xs);   /* нижний отступ добирают сами чипы */
-  color: var(--color-muted);
+  flex-wrap: wrap;
+  line-height: 1.3;
+  padding-bottom: var(--space-lg);
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid oklch(89% 0.02 75 / 0.18);
 }
-.glass .meta::before { content: ""; float: inline-end; width: 13rem; height: 2rem; }
+.meta__actions { gap: var(--space-xs); margin-inline-start: auto; }
 /* Рамка в дневнике означает «нажимается». Факты записи — дата, часы, статус, платформа,
    оценка — стоят в ленте плоско: иконка и текст. До этого они были такими же пилюлями,
    как ссылка на другой заход, и строка не отвечала на «что тут можно нажать».
@@ -343,26 +375,24 @@ h2, h3, h4 {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-  /* 2rem — общая высота нажимаемого во всём дневнике: чип, плашка магазина, «поделиться»,
-     кнопка полки. До этого «поделиться» стояла на 3 px выше соседей по той же строке */
   min-height: 2rem;
-  /* плоскому чипу нужен свой воздух: рамки, которая отделяла бы соседа, у него больше нет */
-  margin: 0 var(--space-sm) var(--space-xs) 0;
   color: var(--color-muted);
   white-space: nowrap;
   vertical-align: middle;
 }
 .chip--link, .chip--filter, .chip--btn, .storelink {
-  padding: 3px var(--space-xs);
-  border: 1px solid var(--color-rule);
+  min-height: 2.25rem;
+  padding: 3px var(--space-sm);
+  border: 1px solid var(--color-control);
   border-radius: 999px;
   background: var(--color-paper-2);
 }
 /* иконка осталась единственной опорой плоского чипа — вполсилы она её не держит */
-.chip svg { width: 13px; height: 13px; }
+.chip svg, .storelink svg, .chip--recommend svg { width: 1rem; height: 1rem; }
+.chip--recommend { display: inline-flex; vertical-align: -0.1em; margin-inline-start: 0.125rem; }
 /* оценка чипом — только для узкого экрана, на широком её место занимает медаль */
 .chip--score { display: none; }
-.chip--score .of { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--color-neutral); }
+.chip--score .of { font: 400 0.75rem var(--font-mono); color: var(--color-muted); }
 /* шкала 0–10: заливка — сама оценка, насечки делят на десять */
 .chip--score .track {
   --v: 0;
@@ -392,7 +422,8 @@ h2, h3, h4 {
 .chip--recommend.is-negative { color: oklch(75% 0.10 25); }
 .chip--flag { color: var(--color-accent); }
 .chip--platform { text-transform: uppercase; }
-.chip--link { color: var(--color-accent); text-decoration: none; }
+.chip--link { color: var(--color-accent); text-decoration: none; white-space: normal; font: 500 0.9375rem var(--font-body); }
+.meta:has(.chip--link) { column-gap: var(--space-sm); }
 .chip--link:active { color: var(--color-ink); }
 
 /* ———— один жест на всё нажимаемое ————
@@ -417,42 +448,49 @@ h2, h3, h4 {
   /* у крестика фон ещё и плотнеет: кружок лежит поверх кадра, одного цвета глифа там мало */
   dialog .x:hover { background: var(--color-scrim-strong); }
 }
-.glass.note { position: relative; padding-top: var(--space-xl); }
-.note p { text-wrap: pretty; max-width: 75ch; margin-bottom: var(--space-md); font-size: var(--text-prose); color: var(--color-muted); }
-.note p:last-child { margin-bottom: 0; }
-/* название игры над вердиктом: логотип на арте при чтении уезжает вверх,
-   и запись перестаёт отвечать на «а это про что». aria-hidden — имя уже
-   озвучивает заголовок записи в hero */
-.kicker {
-  display: block;
-  margin-bottom: var(--space-2xs);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 400;
-  letter-spacing: 0.18em;
-  line-height: 1.4;
-  text-transform: uppercase;
-  color: var(--color-neutral);
+.glass.note {
+  position: relative;
+  padding: var(--space-xl) var(--inset) 3rem;
 }
-.verdict {
-  /* вердикт — самый крупный текст записи: balance не даёт последней строке
-     остаться одним словом */
+.note__game {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-inline-end: 8rem;
+}
+.note__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 500 1.125rem/1.3 var(--font-body);
+  color: var(--color-muted);
+  letter-spacing: normal;
   text-wrap: balance;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  line-height: 1.2;
-  max-width: 40ch;
-  margin-bottom: var(--space-md);
 }
+.note__name h2 { display: inline; font: inherit; letter-spacing: normal; }
+.verdict {
+  font-size: 2.75rem;
+  line-height: 1.08;
+  text-wrap: balance;
+  margin: var(--space-sm) 0 var(--space-lg);
+}
+.verdict:empty { display: none; }
+.note p {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  margin-bottom: 1.1em;
+  font-size: var(--text-prose);
+  line-height: 1.65;
+  color: var(--color-prose);
+}
+.note p:last-child { margin-bottom: 0; }
+.note strong { color: var(--color-ink); }
 
 /* оценка — медаль на верхней кромке панели: кольцо заполнено на --v из 10 */
 .score {
   --v: 0;
   position: absolute;
-  top: -2.4rem;
-  /* не в самом углу: в правом верхнем углу экрана висит кнопка полки,
-     и медаль проезжала бы под ней при прокрутке */
-  right: 7rem;
+  top: -3.25rem;
+  right: var(--inset);
   z-index: var(--z-raised);
   width: 6.5rem;
   aspect-ratio: 1;
@@ -483,8 +521,8 @@ h2, h3, h4 {
   /* цифры Cormorant старого стиля свисают ниже строки — «из 10» иначе липнет к ним */
   margin-top: var(--space-xs);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
   color: var(--color-neutral);
 }
 /* оценки нет — вместо дуги плотный тёмный кружок с тонким контуром: пустое кольцо кричит зря */
@@ -493,16 +531,13 @@ h2, h3, h4 {
 .score--tbd .n { color: var(--color-neutral); }
 .score--drop .n { font-size: var(--text-md); }
 
-/* область нажатия — не иконка 13×13: кнопка держит 32×32 сама */
 .share {
-  font: inherit;
-  cursor: pointer;
-  color: var(--color-neutral);
+  padding-inline: var(--space-xs);
+  color: var(--color-muted);
   justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 2.25rem;
 }
-.share .i-check { display: none; }
+.share .i-check, .share__label { display: none; }
 .share.ok { color: var(--color-accent); cursor: default; }
 .share.ok .i-share { display: none; }
 .share.ok .i-check { display: inline; }
@@ -518,7 +553,6 @@ h2, h3, h4 {
   color: var(--color-steam);
   text-decoration: none;
 }
-.storelink svg { width: 13px; height: 13px; }
 /* площадка со своим цветом: красный Nintendo приглушён до уровня тёмного кинозала —
    фирменный #e60012 на чёрном арте выжигает глаз и спорит с янтарём дневника */
 .storelink--switch {
@@ -563,7 +597,7 @@ h2, h3, h4 {
 
 /* ———— моменты ———— */
 .moments { display: grid; gap: var(--space-lg); }
-.moments__title { font-size: var(--text-md); color: var(--color-muted); }
+.moments__title, .wall__h, .shelf__title { font-size: var(--text-xl); color: var(--color-ink); }
 .moment {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -572,12 +606,14 @@ h2, h3, h4 {
 }
 .moment figcaption strong {
   font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.15;
   display: block;
   margin-bottom: var(--space-xs);
 }
-.moment figcaption p { color: var(--color-muted); max-width: 65ch; margin-bottom: var(--space-sm); }
+.moment figcaption p { color: var(--color-prose); font-size: 1.125rem; text-wrap: pretty; }
+.moment figcaption p + p { margin-top: var(--space-sm); }
 
 /* ———— спойлеры ———— */
 .spoiler {
@@ -631,100 +667,113 @@ button.spoiler:focus-visible { outline: 2px solid var(--color-focus); outline-of
 }
 
 /* ———— кнопка и оверлей полки ———— */
-/* кнопка — обычный элемент шапки, а не таблетка поверх неё: фикс-кнопка со своим фоном
-   и блюром выпирала за нижнюю кромку полосы, забирала у шапки 12rem паддинга под себя
-   и оставалась висеть одна на арте, когда шапка уезжала (fabs-away). В потоке шапки
-   она едет и уезжает вместе с ней, фон и блюр берёт у полосы */
-.shelf-btn {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+.shelf-btn, .top-btn, .shelf__fsum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: var(--control-h);
+  padding: 0 var(--space-md);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.02em;
   color: var(--color-ink);
-  background: none;
-  border: 1px solid var(--color-neutral);
-  border-radius: var(--radius-md);
-  /* по центру строки, а не по базовой линии: у шапки align-items: baseline, и кнопка
-     тянула бы её вниз на свой спуск — полоса росла бы вокруг кнопки, а не вокруг вордмарка */
-  align-self: center;
-  /* 2rem — общая высота кнопок дневника */
-  min-height: 2rem;
-  padding: 0 var(--space-sm);
-  cursor: pointer;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
   white-space: nowrap;
-  position: relative;
 }
-/* пальцу — 44 px, шапке — прежние 32: цель растёт псевдоэлементом, а не самой кнопкой.
-   Высота шапки задана вордмарком, и кнопка в 44 px растянула бы полосу на телефоне */
-.shelf-btn::before { content: ""; position: absolute; inset: -6px; }
+.shelf-btn svg, .top-btn svg, .shelf__fsum svg, .shelf__search svg { width: 1.125rem; height: 1.125rem; }
+.shelf-btn { position: relative; }
+.shelf-btn svg { color: var(--color-accent); }
 /* фильтр включён — видно снаружи, не открывая полку */
 .shelf-btn.is-on { border-color: var(--color-accent); color: var(--color-accent); }
-.shelf-btn.is-on::after { content: " ●"; font-size: 0.7em; vertical-align: 0.15em; }
+.shelf-btn.is-on::after {
+  content: "";
+  position: absolute;
+  top: 0.25rem; right: 0.25rem;
+  width: 0.375rem; height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* Верх полки остаётся на месте, когда запрос сокращает выдачу до одной игры. */
 .shelf {
   display: flex;
   flex-direction: column;
-  overflow: hidden;            /* скроллится только сетка — поиск и чипы не уезжают */
+  gap: var(--space-md);
+  overflow: hidden;
   border: 1px solid var(--color-rule);
   background: var(--color-paper-2);
   border-radius: var(--radius-md);
   padding: var(--space-lg);
-  width: min(94vw, 44rem);
-  max-height: 86dvh;
+  width: min(94vw, 80rem);
+  margin: 6dvh auto auto;
+  max-height: 88dvh;
 }
-/* сетка забирает остаток высоты и скроллится сама; шапка окна не ужимается */
 .shelf > :not(.shelf__list) { flex: none; }
-/* basis auto, а не 0: иначе окно не дорастает до max-height и сетке нечего забирать */
-.shelf__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-/* линия отделяет прокручиваемую сетку от шапки — иначе обрез читается как сбой вёрстки */
-.shelf__list { border-top: 1px solid var(--color-rule); padding-top: var(--space-sm); }
-/* сам диалог фокусируем программно (чтобы не мигал крестик) — кольцо ему не нужно */
+.shelf__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--color-rule);
+  /* Запас для обводки фокуса у крайних постеров. */
+  padding: var(--space-md) 5px 5px;
+  margin-inline: -5px;
+}
 .shelf:focus { outline: none; }
 .shelf::backdrop { background: var(--color-scrim-strong); }
-.shelf .shelf__title { font-size: var(--text-md); color: var(--color-muted); margin-bottom: var(--space-md); }
-.shelf__find { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
-.shelf__q {
-  flex: 1 1 12rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-base);   /* меньше 16px — iOS зумит страницу на фокусе */
-  letter-spacing: 0.02em;
+.shelf__heading {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  min-height: var(--control-h);
+  padding-inline-end: calc(var(--control-h) + var(--space-xs));
+}
+.shelf__count { white-space: nowrap; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 48.0625rem) and (hover: hover) and (pointer: fine) {
+  .shelf__pick { position: static; clip-path: none; }
+}
+.shelf__find { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-sm); }
+.shelf__search { position: relative; }
+.shelf__search svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-sm);
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.shelf__q, .shelf__sort {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-h);
+  font-size: var(--text-base);
   color: var(--color-ink);
   background: var(--color-paper);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-md);
-  padding: var(--space-sm) var(--space-md);
-  appearance: none;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  padding-inline: var(--space-sm);
 }
+.shelf__q { appearance: none; padding-inline-start: var(--space-xl); }
 .shelf__q::placeholder { color: var(--color-neutral); }
-.shelf__q:focus-visible { border-color: var(--color-accent); }
-.shelf__count { white-space: nowrap; }
-.shelf__sort {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-md);
-  padding: var(--space-2xs) var(--space-xs);
+.shelf__q:focus-visible { outline-offset: -2px; }
+.shelf__sort, .shelf__fsum { min-width: 9rem; }
+.shelf__fsum[aria-expanded="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* У фильтра свой предел, чтобы и в низком окне оставалось место результатам. */
+.shelf__filters:not([hidden]) {
+  display: grid;
+  gap: var(--space-xs);
+  max-height: 36dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  margin: -5px;
 }
-/* ———— чипы фильтра: ряд на ось, внутри ряда — ИЛИ ———— */
-.shelf__filters { display: grid; gap: var(--space-2xs); margin-bottom: var(--space-md); }
-/* новые движки заворачивают содержимое details в псевдоэлемент — гриду полки
-   он достаётся одной коробкой, и ряды внутри неё нужно разложить отдельно */
-.shelf__filters::details-content { display: grid; gap: var(--space-2xs); }
-.shelf__fsum {
-  color: var(--color-neutral);
-  font-size: var(--text-sm);
-  cursor: pointer;
-  padding: var(--space-2xs) 0;
-}
-.shelf__fsum::marker { color: var(--color-neutral); }
-.shelf__filters[open] .shelf__fsum { color: var(--color-muted); }
-.shelf__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); }
-.shelf__rowlab { width: 4rem; flex: none; color: var(--color-neutral); }
+.shelf__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.shelf__rowlab { width: 4.5rem; flex: none; }
 .chip--filter {
   font-size: var(--text-xs);
-  margin: 0;
-  cursor: pointer;
   white-space: nowrap;
 }
 .chip--filter[aria-pressed="true"] {
@@ -732,10 +781,9 @@ button.spoiler:focus-visible { outline: 2px solid var(--color-focus); outline-of
   background: var(--color-accent);
   border-color: var(--color-accent);
 }
-.chip--reset { border-style: dashed; background: none; }
+.chip--reset { margin-inline-start: auto; }
 /* атрибут hidden проигрывает display из .chip — гасим кнопку и её пустой ряд */
 .chip--filter[hidden] { display: none; }
-.shelf__row:has(> .chip--reset[hidden]) { display: none; }
 /* ряд, у которого не осталось ни одного живого чипа, уходит вместе с подписью */
 .shelf__row:not(:has(.chip--filter:not([hidden]))) { display: none; }
 
@@ -746,25 +794,23 @@ button.spoiler:focus-visible { outline: 2px solid var(--color-focus); outline-of
   display: flex;
   justify-content: space-between;
   gap: var(--space-2xs);
-  padding: 2px 4px;
-  color: var(--color-muted);
+  padding: 4px 6px;
+  color: var(--color-ink);
   background: var(--color-scrim-strong);
   border-radius: 0 0 3px 3px;
 }
 .shelf__num .hi { color: var(--color-accent); font-weight: 500; }
 .shelf__num .dim { color: var(--color-neutral); }
 /* фильтр: не совпало — не показываем; группа без совпадений уходит с заголовком */
-.shelf__list a.is-off, .shelf__head.is-off { display: none; }
-/* порядок не по дате — заголовки групп сняты: карточки перемешаны, подпись врала бы */
-.shelf__grid.is-sorted .shelf__head { display: none; }
-.shelf__empty { color: var(--color-muted); margin-bottom: var(--space-md); }
+.shelf__list a.is-off { display: none; }
+.shelf__group:not([hidden]) { display: contents; }
+.shelf__empty { color: var(--color-muted); }
+.shelf #shelf-empty-reset { display: none; }
 /* стена постеров в хвосте ленты: узел .shelf__list общий с полкой — app.js переносит
    его в диалог на время открытия и возвращает сюда. Второй разметки нет */
-.wall { padding: var(--space-2xl) var(--pad-x); }
-.wall__h { font-size: var(--text-md); color: var(--color-muted); margin-bottom: var(--space-md); }
-.wall .shelf__grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
-/* в хвосте это стена, а не оглавление: на широком экране заголовки месяцев рвут её
-   на строки по одной-две обложки. Группы остаются в полке, где сетка узкая */
+.wall { padding: var(--space-2xl) var(--frame); }
+.wall__h { margin-bottom: var(--space-md); }
+/* В хвосте ленты постеры идут сплошной стеной, без заголовков групп. */
 .wall .shelf__head { display: none; }
 /* кандидат под Enter: гало другого тона, чтобы не путалось с акцентной рамкой скролл-спая */
 .shelf__grid a.is-hit {
@@ -773,27 +819,59 @@ button.spoiler:focus-visible { outline: 2px solid var(--color-focus); outline-of
 }
 .shelf__head {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   font-family: var(--font-mono);
   font-size: var(--text-base);
   font-weight: 400;
   color: var(--color-neutral);
   letter-spacing: 0.02em;
-  margin: var(--space-sm) 0 0;
 }
-.shelf__head:first-child { margin-top: 0; }
+.shelf__head::after { content: ""; flex: 1; height: 1px; background: var(--color-rule); }
 .shelf__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: var(--space-sm);
+}
+/* На широком мониторе годы с одной-двумя играми делят ряд.
+   Размер группы меняется вместе с числом видимых постеров. */
+@media (min-width: 76rem) {
+  .shelf .shelf__grid { --columns: 9; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .shelf .shelf__group:not([hidden]) {
+    display: grid;
+    grid-column: span min(var(--columns), var(--count));
+    grid-template-columns: subgrid;
+    gap: inherit;
+    align-content: start;
+  }
 }
 .shelf__grid a {
   position: relative;
+  scroll-margin-block: 5px;
   display: block;
   border-radius: var(--radius-sm);
   border: 2px solid transparent;
 }
 .shelf__grid a img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px; }
-.shelf__grid a:hover { border-color: var(--color-neutral); }
+/* Там, где вместо постера фрагмент обоев без названия, на телефоне
+   недоступна даже подсказка по наведению. */
+.shelf__name {
+  position: absolute;
+  inset: auto 0 1.75rem;
+  padding: 1.5rem 0.25rem 0.375rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  background: linear-gradient(transparent, var(--color-scrim-strong) 40%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shelf__grid a:hover { border-color: var(--color-neutral); }
+  .shelf__fsum:hover, .shelf__sort:hover { border-color: var(--color-accent); color: var(--color-accent); }
+}
 .shelf__grid a.on { border-color: var(--color-accent); }
 .shelf__tag {
   position: absolute;
@@ -811,17 +889,8 @@ button.spoiler:focus-visible { outline: 2px solid var(--color-focus); outline-of
   bottom: max(var(--space-md), env(safe-area-inset-bottom));
   right: max(var(--space-md), env(safe-area-inset-right));
   z-index: var(--z-overlay);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  letter-spacing: 0.02em;
-  color: var(--color-ink);
   background: var(--color-scrim-strong);
   backdrop-filter: blur(6px);
-  border: 1px solid var(--color-neutral);
-  border-radius: var(--radius-md);
-  padding: var(--space-sm) var(--space-md);
-  cursor: pointer;
-  white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   transform: translateY(4px);
@@ -869,6 +938,8 @@ button.spoiler:focus-visible { outline: 2px solid var(--color-focus); outline-of
   opacity: 0;
   transition: opacity var(--dur-short) var(--ease-out);
 }
+/* Не перехватываем нажатия на нижнюю панель самого плеера. */
+.lb:has(video) .lb__nav { bottom: 6rem; }
 .lb__nav--prev { left: 0; }
 .lb__nav--next { right: 0; }
 .lb:hover .lb__nav, .lb__nav:focus-visible { opacity: 1; }
@@ -894,14 +965,15 @@ dialog .x {
   z-index: var(--z-nav);
   display: grid;
   place-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--control-h);
+  height: var(--control-h);
   border-radius: 50%;
   color: var(--color-muted);
   background: var(--color-scrim-mid);
   transition: color var(--dur-micro) var(--ease-out), background var(--dur-micro) var(--ease-out);
 }
-dialog .x svg { width: 18px; height: 18px; }
+dialog .x svg { width: 20px; height: 20px; }
+.shelf .x { top: var(--space-lg); right: var(--space-lg); }
 dialog .x:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* нет backdrop-filter (старый Firefox, отключённый флаг) — контраст держала одна
@@ -911,34 +983,27 @@ dialog .x:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 }
 
 /* ———— мобилка ———— */
-/* узкий экран. Брейкпоинт дублируется в NARROW в scripts/build.mjs (<source media>) —
-   менять обязательно парой, иначе постер и мобильная вёрстка включатся на разной ширине */
 @media (max-width: 48rem) {
-  /* шапка встаёт сеткой: кнопка полки держится верхней строки справа, «где я» и счётчик
-     уезжают под неё. Флекс с переносом ставил кнопку туда, куда попал перенос, — на 375 px
-     в хвост второй строки, на 430 px в хвост первой. Ставим ячейки руками: порядок в DOM
-     (вордмарк, «где я», счётчик, кнопка) сложен для широкого экрана, здесь он не тот */
+  :root { --text-xs: 0.8rem; --text-prose: 1.125rem; --pad-x: clamp(0.625rem, 3vw, 1rem); }
   .site-head {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    column-gap: var(--space-md);
+    grid-template-columns: auto minmax(0, 1fr) calc(2 * var(--control-h) + var(--space-xs));
+    gap: var(--space-2xs) var(--space-xs);
     background: var(--color-scrim-solid);
+    padding-block: max(var(--space-xs), env(safe-area-inset-top)) var(--space-xs);
   }
-  .wordmark       { grid-area: 1 / 1; }
-  .shelf-btn      { grid-area: 1 / 2; justify-self: end; }   /* ячейка шире кнопки — иначе растянется на всю */
-  /* по левому краю, под вордмарком: центрирование на широком держит «где я» посередине
-     полосы, а в своей ячейке ему центрироваться не от чего */
-  .site-head__now { grid-area: 2 / 1; text-align: start; }
-  .site-head__sum { grid-area: 2 / 2; justify-self: end; }
+  .wordmark { font-size: 1.5rem; }
+  .site-head__tools { display: contents; }
+  .site-head__sum { grid-area: 1 / 2; font: 400 0.8125rem var(--font-body); letter-spacing: normal; white-space: normal; }
+  .site-head__now { grid-area: 2 / 1 / 3 / 3; justify-content: start; font-size: var(--text-sm); }
+  #head-index { font-size: 0.75rem; }
+  #head-index:not(:empty)::before { content: none; }
+  .shelf-btn, .top-btn { grid-area: 1 / 3 / 3; }
+  .shelf-btn { justify-self: end; width: 100%; padding-inline: 0; font-size: var(--text-sm); }
+  .top-btn { position: static; justify-self: start; transform: none; background: var(--color-paper-2); backdrop-filter: none; }
+  .top-btn, .top-btn.show + .shelf-btn { width: var(--control-h); padding: 0; }
+  .top-btn .fab-label, .top-btn.show + .shelf-btn .fab-label { display: none; }
   .glass { width: 100%; padding: var(--space-md); backdrop-filter: none; background: var(--color-scrim-solid); }
   .shelf, .reveal::after, .site-head { backdrop-filter: none; }
-  /* без блюра полупрозрачная кнопка пропускает текст, который под ней проезжает:
-     на мобилке фон сплошной, а тень отделяет плашку от полотна записи */
-  .top-btn {
-    background: var(--color-scrim-solid);
-    box-shadow: 0 4px 18px var(--color-scrim);
-  }
   /* медаль на кромку не помещается: гасим её визуально, но оставляем в потоке —
      внутри лежит подпись для скринридера, а видимую роль берёт .chip--score */
   .score {
@@ -950,12 +1015,19 @@ dialog .x:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
     box-shadow: none;
   }
   .score::before, .score .n { display: none; }
-  .glass.note { padding-top: var(--space-lg); }        /* место под медаль больше не нужно */
-  .glass .meta::before { display: none; }              /* и заглушка под неё тоже */
-  /* воздух между плоскими чипами режем: на телефоне лишние 4 px разносят ленту
-     на лишнюю строку — у записи с оценкой их становится три вместо двух */
-  .chip { margin-right: var(--space-xs); }
+  .glass.note { padding: var(--space-lg) clamp(1rem, 5vw, 2rem); }
+  .note__game { padding-inline-end: 0; }
+  .note__name { font-size: var(--text-base); }
+  .verdict { font-size: clamp(1.75rem, 7.3vw, 2rem); margin: var(--space-sm) 0 var(--space-md); line-height: 1.1; }
+  .glass .meta { gap: var(--space-xs); font-size: 0.75rem; padding-bottom: var(--space-md); margin-bottom: var(--space-md); }
+  .meta__actions { margin-inline-start: 0; }
+  .share:not(.err) .share__label { display: inline; }
+  .meta__actions > * { font: 500 0.875rem var(--font-body); letter-spacing: normal; }
+  .storelink, .share, .chip--link, .chip--filter { min-height: var(--control-h); }
+  .share { min-width: var(--control-h); }
   .chip--score {
+    flex-shrink: 0;
+    margin-inline-start: auto;
     display: inline-flex;
     gap: var(--space-xs);
     font-family: var(--font-display);
@@ -965,11 +1037,18 @@ dialog .x:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
     line-height: 1;
     color: var(--color-accent);
   }
-  .chip--score.is-dim { font-size: var(--text-sm); color: var(--color-neutral); }
-  .hero .logo { max-height: 60px; }
-  .hero .logo-text { font-size: var(--text-xl); }
-  /* на узком экране обои — вертикальный постер, имя игры в него уже вшито: свой логотип поверх был бы вторым названием */
-  .hero--poster .logo, .hero--poster .logo-text { display: none; }
+  .chip--score.is-dim { font: 400 var(--text-sm) var(--font-mono); color: var(--color-muted); }
+  .logo, .logo-text { bottom: calc(100% + var(--space-lg)); }
+  .logo { max-height: 60px; }
+  .logo-text { font-size: var(--text-xl); }
+  .body { margin-top: -27svh; gap: var(--space-lg); padding-bottom: var(--space-2xl); }
+}
+
+/* Условие совпадает с POSTER_MEDIA в scripts/build.mjs. В альбомной
+   ориентации на месте узкой полоски постера остаётся широкая иллюстрация. */
+@media (max-width: 48rem) and (orientation: portrait) {
+  /* На постере имя уже есть. */
+  .hero--poster + .body > :is(.logo, .logo-text) { display: none; }
   /* постер 2:3 шире экрана телефона: кроп по ширине резал бы вшитый вордмарк с обоих боков.
      Показываем его целиком, прижатым к верху, а полосу под ним растворяем — тремя слоями
      ОДНОЙ картинки, чтобы низ кадра терял резкость сам, а не упирался в чужое размытое пятно:
@@ -1014,30 +1093,117 @@ dialog .x:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
       linear-gradient(to top, var(--color-paper) 40px, transparent 320px),
       linear-gradient(to top, var(--color-scrim-mid), var(--color-scrim-0) 55%);
   }
-  .body { margin-top: -10svh; }
-  /* постер прижат к верху, вся размытая полоса собрана внизу — панель начинается
-     ровно на ней: низ постера при ширине экрана = 150vw (2:3). min() возвращает
-     обычный нахлёст там, где экран шире 2:3 и постер упёрся не в ширину, а в высоту */
-  .hero--poster + .body { margin-top: min(-10svh, calc(150vw - 100svh)); }
+  /* У части обложек название в самом низу. На коротком экране
+     оставляем его над панелью. Первую запись дополнительно сдвигает шапка. */
+  .hero--poster + .body { margin-top: min(-12svh, calc(144vw - 100svh)); }
+  .stage:first-child .hero--poster + .body { margin-top: min(-27svh, calc(134vw - 100svh)); }
+}
+
+@media (max-width: 48rem) {
   .pair, .moment { grid-template-columns: minmax(0, 1fr); }
   .moment.is-spoiler figcaption { grid-area: auto; }
-  .lb__nav { opacity: 1; }   /* без hover стрелки видны всегда */
-  /* фильтр не должен съедать экран целиком: воздуха меньше, чипы — крупнее пальцу */
-  .shelf { padding: var(--space-md); max-height: 92dvh; }
-  .shelf .shelf__title { margin-bottom: var(--space-xs); }
-  .shelf__find { margin-bottom: var(--space-xs); }
-  .shelf__filters { margin-bottom: var(--space-xs); }
-  .chip--filter { min-height: 2.25rem; padding-inline: var(--space-sm); }
-  /* на узком экране все чипы в высоту не влезают: даём им свой предел,
-     иначе сетке постеров не остаётся ни строки */
-  .shelf__filters { max-height: 34dvh; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 0; }
-  /* уезжают, пока читатель едет вниз (класс ставит app.js), возвращаются на движении вверх */
-  .top-btn { transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-  /* visibility, а не только opacity: иначе уехавшая кнопка остаётся в порядке
-     табуляции и фокус с клавиатуры уходит на то, чего не видно */
-  .fabs-away .top-btn { opacity: 0; transform: translateY(140%); pointer-events: none; visibility: hidden; }
-  .shelf-btn .fab-label, .top-btn .fab-label { display: none; }
-  .top-btn { bottom: max(1rem, env(safe-area-inset-bottom)); font-size: var(--text-md); line-height: 1; }
+  .shelf {
+    width: calc(100vw - 1rem);
+    max-width: none;
+    padding: var(--space-md);
+    gap: var(--space-sm);
+    margin-block-start: max(2dvh, env(safe-area-inset-top));
+    max-height: calc(100dvh - max(2dvh, env(safe-area-inset-top)) - max(2dvh, env(safe-area-inset-bottom)));
+  }
+  .shelf .x { top: var(--space-md); right: var(--space-md); }
+  .shelf__heading { gap: var(--space-xs); }
+  .shelf__title { font-size: var(--text-lg); }
+  .shelf__find { grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
+  .shelf__search { grid-column: 1 / -1; }
+  .shelf__sort, .shelf__fsum { min-width: 0; }
+  .shelf__fsum { padding-inline: var(--space-xs); }
+  .shelf__filters:not([hidden]) {
+    max-height: 32dvh;
+    gap: var(--space-md);
+    padding-block-end: var(--space-md);
+    mask-image: linear-gradient(#000 calc(100% - 1rem), transparent);
+  }
+  .chip--filter { min-width: var(--control-h); justify-content: center; }
+  .shelf__row { gap: var(--space-2xs); }
+  .shelf__rowlab { width: 100%; }
+  .shelf__grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--space-xs); }
+  .shelf__num { padding: 3px 4px; font-size: 0.75rem; }
+  .shelf__name { bottom: 1.5rem; }
+}
+
+@media (max-width: 22rem) {
+  .wordmark { font-size: var(--text-md); }
+  .site-head__sum { font-size: 0.75rem; text-wrap: balance; }
+  .site-head { column-gap: var(--space-2xs); }
+  .chip--score .track { width: 2.25rem; }
+  .shelf { padding: var(--space-sm); }
+  .shelf .x { top: var(--space-sm); right: var(--space-sm); }
+  .shelf__heading { gap: var(--space-2xs); }
+  .shelf__count { font-size: 0.75rem; }
+  .chip--reset { padding-inline: var(--space-xs); }
+}
+
+/* На невысоком телефоне над первой обложкой есть ещё шапка. */
+@media (max-width: 48rem) and (max-height: 47rem), (max-height: 32rem) {
+  .glass.note { padding-top: var(--space-md); }
+  .verdict { font-size: 1.75rem; margin-block-start: var(--space-xs); }
+}
+@media (max-width: 48rem) and (max-height: 47rem) {
+  .stage:first-child .hero + .body { margin-top: max(-40svh, min(-14rem, calc(134vw - 100svh))); }
+}
+@media (max-height: 32rem) {
+  .site-head { padding-block: var(--space-2xs); }
+  .shelf {
+    width: calc(100vw - 2 * max(0.5rem, env(safe-area-inset-left), env(safe-area-inset-right)));
+    margin-top: var(--space-xs);
+    max-height: calc(100dvh - var(--space-md) - env(safe-area-inset-bottom));
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+  }
+  .shelf .x { top: var(--space-xs); right: var(--space-sm); }
+  .shelf__filters:not([hidden]) { max-height: 24dvh; }
+  .shelf__list { padding-top: var(--space-xs); }
+}
+@media (min-width: 34rem) and (max-height: 32rem) {
+  .shelf__find { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .shelf__search { grid-column: auto; }
+}
+
+/* На телефоне кадр в лайтбоксе использует всю ширину. Управление стоит
+   под ним и оставляет доступ к углам снимка и кнопкам видеоплеера. */
+@media (max-width: 48rem), (pointer: coarse) {
+  .lb[open] {
+    display: grid;
+    grid-template-columns: var(--control-h) var(--control-h) minmax(0, 1fr) var(--control-h);
+    gap: var(--space-xs) var(--space-2xs);
+    align-items: center;
+    width: min(100%, 64rem);
+    max-width: 100%;
+    padding: 0 0 var(--space-xs);
+    border-radius: 0;
+  }
+  .lb__stage { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+  .lb__stage .lb__media { max-height: calc(100dvh - 6rem); object-fit: contain; }
+  .lb .cap {
+    grid-area: 2 / 3;
+    margin: 0;
+    padding-inline: var(--space-xs);
+    flex-direction: column;
+    gap: 0;
+    overflow-wrap: anywhere;
+  }
+  #lb-cap { color: var(--color-ink); }
+  .lb:has(.lb__nav[hidden]) .cap { grid-column: 1 / 4; }
+  .lb .x, .lb__nav {
+    position: static;
+    grid-row: 2;
+    width: var(--control-h);
+    height: var(--control-h);
+    opacity: 1;
+  }
+  .lb__nav--prev { grid-column: 1; }
+  .lb__nav--next { grid-column: 2; }
+  .lb .x { grid-column: 4; }
 }
 
 /* ———— reduced motion ———— */
@@ -1050,6 +1216,5 @@ dialog .x:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
   /* ::backdrop не попадает под «*» — переходу подложки длительность срезаем отдельно */
   dialog::backdrop { transition-duration: 0.01ms !important; }
   /* кнопки не едут, а гаснут: пространственное движение здесь необязательное */
-  .fabs-away .top-btn { transform: none; }
   .fabs-away .site-head { transform: none; }
 }

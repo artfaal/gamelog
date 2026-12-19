@@ -10,7 +10,7 @@ import { LIMITS } from "./video-policy.mjs";
 import { posterSmallOf } from "./steam-app.mjs";
 import { imageSize } from "./image-size.mjs";
 import { gameKey, firstRun, siblingLabel } from "./siblings.mjs";
-import { ruHours, ruGames, ruScore } from "./ru.mjs";
+import { ruHours, ruGames, ruNum, ruScore } from "./ru.mjs";
 
 const DRAFTS = process.argv.includes("--drafts");
 const SITE = "https://games.artfaal.ru";
@@ -36,9 +36,9 @@ const TBD = "tbd";
 // new.mjs на существующую игру запрещён — он переставит нумерацию shots.
 // Руками заданные fm.genres не трогаем: там автор пишет осознанно.
 const GENRE_STOP = new Set(["Early Access"]);
-// узкий экран: обои переключаются с широкого hero на вертикальный постер.
+// В портретной ориентации узкого экрана обои переключаются на постер.
 // Значение дублируется в @media site/styles.css — менять обязательно парой.
-const NARROW = "(max-width: 48rem)";
+const POSTER_MEDIA = "(max-width: 48rem) and (orientation: portrait)";
 // mp4 и webm — те же два формата, что знают политика клипов (scripts/video.mjs),
 // .gitignore и README. Третий формат добавляется сразу во всех четырёх местах, иначе
 // он разрешён сборкой, но обходит проверку веса и может уехать в git
@@ -241,7 +241,7 @@ for (const f of readdirSync("content").filter(f => f.endsWith(".md"))) {
     coop: steam?.coop === true,
     html: mdToHtml(main.trim()),
     rawText: main.trim(),
-    indexText: [main.trim(), ...momentText].join(" ").trim(),
+    indexText: [fm.verdict ?? "", main.trim(), ...momentText].join(" ").trim(),
     moments,
   });
   if (errs.length) {
@@ -318,16 +318,18 @@ const I_THUMB_DOWN = I_THUMB.replace("<path", '<path transform="rotate(180 12 12
 const I_PLAY = icon('<polygon points="6 4 20 12 6 20 6 4"/>');
 const I_RSS = icon('<path d="M5 18h.01"/><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/>');
 const I_PAUSE = icon('<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>');
+const I_SHELF = icon('<path d="M4 4v16M8 4v16m4-14v14m3-15 5 14"/>');
+const I_TOP = icon('<path d="M12 20V4m-7 7 7-7 7 7"/>');
+const I_SEARCH = icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>');
+const I_FILTER = icon('<path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>');
 // логотип Steam — simple-icons (CC0)
 const I_STORE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>`;
 const I_PSN = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 7h9a5 5 0 0 1 4.9 4.05l.75 4.02A2.6 2.6 0 0 1 19.6 18.1c-.8 0-1.54-.42-1.95-1.1l-.86-1.42a1.6 1.6 0 0 0-1.37-.78H8.58c-.56 0-1.08.3-1.37.78L6.35 17c-.41.68-1.15 1.1-1.95 1.1a2.6 2.6 0 0 1-2.55-3.03l.75-4.02A5 5 0 0 1 7.5 7Zm.4 3.1v1.25H6.65v1.2H7.9v1.25h1.2V12.55h1.25v-1.2H9.1V10.1H7.9Zm7.55.15a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9Zm2.05 2.05a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9Z"/></svg>`;
 const I_SWITCH = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 2.5h3.05v19H7.2A4.7 4.7 0 0 1 2.5 16.8V7.2a4.7 4.7 0 0 1 4.7-4.7Zm0 1.9A2.8 2.8 0 0 0 4.4 7.2v9.6a2.8 2.8 0 0 0 2.8 2.8h1.15V4.4H7.2Zm-.35 2.2a1.55 1.55 0 1 1 0 3.1 1.55 1.55 0 0 1 0-3.1ZM16.8 2.5A4.7 4.7 0 0 1 21.5 7.2v9.6a4.7 4.7 0 0 1-4.7 4.7h-4.65v-19H16.8Zm.4 8.9a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Z"/></svg>`;
 const I_STEAM = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>`;
 
-// мета — лента чипов: каждый кусок самодостаточен, разделители не нужны.
-// О дропе говорит медаль оценки, поэтому в ленте его нет — иначе дубль.
-// на узком экране медаль не помещается на кромку — оценка едет первым чипом ленты.
-// сама медаль остаётся в разметке: там подпись для скринридера, чип её дублирует визуально
+// На телефоне та же оценка показана шкалой в строке с названием.
+// Для скринридера подпись на обеих ширинах остаётся в медали.
 const scoreChip = e => {
   const dim = e.dropped || e.fm.score === TBD;
   const body = e.dropped ? "дроп" : e.fm.score === TBD ? "—"
@@ -335,18 +337,21 @@ const scoreChip = e => {
   return `<span class="chip chip--score${dim ? " is-dim" : ""}" aria-hidden="true">${body}</span>`;
 };
 
+// Рекомендация относится к игре целиком и одинакова у всех её заходов.
+const recommendationHtml = e => {
+  if (e.recommendation === null) return "";
+  const label = e.recommendation ? "Рекомендую" : "Не рекомендую";
+  return `&nbsp;<span class="chip--recommend ${e.recommendation ? "is-positive" : "is-negative"}" role="img" aria-label="${label}" title="${label}">${e.recommendation ? I_THUMB : I_THUMB_DOWN}</span>`;
+};
+
 const metaLine = e => {
-  const parts = [scoreChip(e), e.playing
+  const parts = [e.playing
     ? `<span class="chip chip--flag">${I_PLAY}сейчас играю</span>`
     : `<span class="chip chip--date">${I_CAL}${ruDate(e.fm.finished)}</span>`];
   // «отложил» рядом с датой: дата у такой записи — последний заход, а не финал
   if (e.paused) parts.push(`<span class="chip chip--flag">${I_PAUSE}отложил</span>`);
   // hours: tbd — часов просто нет в строке, выдумывать нечего
   if (e.fm.hours !== TBD) parts.push(`<span class="chip chip--hours">${I_CLOCK}${ruHours(e.fm.hours)}</span>`);
-  if (e.recommendation !== null) {
-    const label = e.recommendation ? "Рекомендую" : "Не рекомендую";
-    parts.push(`<span class="chip chip--recommend ${e.recommendation ? "is-positive" : "is-negative"}" role="img" aria-label="${label}" title="${label}">${e.recommendation ? I_THUMB : I_THUMB_DOWN}</span>`);
-  }
   // плашка магазина уже называет площадку — второй раз тем же словом её не подписываем
   const платформаВПлашке = e.fm.store
     && storeMeta(e.fm.store).platforms.includes(String(e.fm.platform).toLowerCase());
@@ -357,11 +362,12 @@ const metaLine = e => {
   }
   // прямой путь к самой игре: у Steam адрес собирается из appid, у остальных площадок
   // берётся из store во фронтматтере — консольной записи иначе некуда сослаться
-  if (e.fm.steam) parts.push(storeLink(`https://store.steampowered.com/app/${e.fm.steam}/`, "Steam", I_STEAM, "", e.name));
-  else if (e.fm.store) parts.push(storeLink(e.fm.store, storeName(e.fm.store), storeIcon(e.fm.store), storeMod(e.fm.store), e.name));
-  parts.push(`<button type="button" class="chip chip--btn share" data-slug="${esc(e.slug)}" data-name="${esc(e.name)}" aria-label="Поделиться ссылкой">${I_SHARE}${I_CHECK}</button>`);
-  // пробел между чипами — не для вида (зазор даёт margin), а чтобы копирование
-  // строки мышью не склеивало значения: «1 июня 202647 часов»
+  // Магазин и «поделиться» не разъезжаются по разным строкам при переносе.
+  const store = e.fm.steam
+    ? storeLink(`https://store.steampowered.com/app/${e.fm.steam}/`, "Steam", I_STEAM, "", e.name)
+    : e.fm.store ? storeLink(e.fm.store, storeName(e.fm.store), storeIcon(e.fm.store), storeMod(e.fm.store), e.name) : "";
+  parts.push(`<span class="meta__actions">${store}
+    <button type="button" class="chip chip--btn share" data-slug="${esc(e.slug)}" data-name="${esc(e.name)}" aria-label="Поделиться ссылкой">${I_SHARE}${I_CHECK}<span class="share__label">Поделиться</span></button></span>`);
   return parts.join(" ");
 };
 
@@ -437,8 +443,8 @@ const momentsHtml = e => e.moments.length
 
 const entryHtml = (e, i) => {
   const logo = e.logo
-    ? `<h2 class="sr-only">${esc(e.name)}</h2><img class="logo${e.logoDark ? " logo--dark" : ""}" src="${esc(mediaUrl(e.logo))}" alt="" decoding="async" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>`
-    : `<h2 class="logo-text">${esc(e.name)}</h2>`;
+    ? `<img class="logo${e.logoDark ? " logo--dark" : ""}" src="${esc(mediaUrl(e.logo))}" alt="" decoding="async" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>`
+    : `<span class="logo-text" aria-hidden="true">${esc(e.name)}</span>`;
   // оценка — медаль на верхней кромке панели; дуга кольца = сама оценка (--v: 0…10).
   // подпись для скринридера — отдельным sr-only: aria-label на голом span не работает
   const medal = (cls, label, inner, style = "") =>
@@ -458,16 +464,19 @@ const entryHtml = (e, i) => {
   <article class="stage" id="${esc(e.slug)}" data-nav="${i}"${dataPoster(e.poster)}>
     <div class="hero${e.poster ? " hero--poster" : ""}"${heroVars(e)}>
       <picture>
-        ${e.poster ? `<source media="${NARROW}" srcset="${esc(mediaUrl(e.poster))}" width="600" height="900">` : ""}
+        ${e.poster ? `<source media="${POSTER_MEDIA}" srcset="${esc(mediaUrl(e.poster))}" width="600" height="900">` : ""}
         <img class="bg" src="${esc(mediaUrl(e.hero))}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} width="3840" height="1240">
       </picture>
-      ${logo}
     </div>
     <div class="body">
+      ${logo}
       <div class="glass note${e.dropped ? " is-drop" : ""}">
-        ${score}
-        <span class="mono meta">${metaLine(e)}</span>
-        <h3 class="verdict"><span class="kicker" aria-hidden="true">${esc(e.name)}</span>${esc(e.fm.verdict ?? "")}</h3>
+        <div class="note__game">
+          <div class="note__name"><h2>${esc(e.name)}</h2>${recommendationHtml(e)}</div>
+          ${score}${scoreChip(e)}
+        </div>
+        <h3 class="verdict">${esc(e.fm.verdict ?? "")}</h3>
+        <div class="mono meta">${metaLine(e)}</div>
         ${e.html}
       </div>
       ${mediaPanel}
@@ -524,20 +533,23 @@ const cardData = e => [
 
 // тег на постере — только глагол: полная форма «сейчас играю» встаёт в две строки
 // и закрывает пол-обложки; контекст даёт заголовок группы над сеткой
-// сетка — один грид на всю полку, заголовки групп встают в него строкой на всю ширину:
-// сортировка не по дате переставляет карточки свойством order, а не переносом узлов
+// В хронологии годы образуют группы. В других сортировках карточки
+// идут одним рядом за другим, без подписей годов.
 const shelfHtml = [...byGroup].map(([g, items]) => `
-    <h3 class="shelf__head mono">${esc(g)}</h3>${items.map(([e, i]) => `
+    <div class="shelf__group">
+      <h3 class="shelf__head mono">${esc(g)}</h3>${items.map(([e, i]) => `
       <a href="#${esc(e.slug)}" data-nav-to="${i}" title="${esc(e.name)}" ${cardData(e)}
          aria-label="${esc(e.name)} — ${shelfSay(e)}">
         <img src="${esc(mediaUrl(e.posterSmall ?? e.hero))}" alt="" loading="lazy" decoding="async" width="600" height="900">
+        ${e.posterSmall ? "" : `<span class="shelf__name" aria-hidden="true">${esc(e.name)}</span>`}
         <span class="shelf__num mono" aria-hidden="true">
           <span class="${e.dropped || e.fm.score === TBD ? "dim" : "hi"}">${
             e.dropped ? "дроп" : e.fm.score === TBD ? "—" : ruScore(e.fm.score)}</span>
-          <span>${typeof e.fm.hours === "number" ? `${e.fm.hours} ч` : ""}</span>
+          <span>${typeof e.fm.hours === "number" ? `${ruNum(e.fm.hours)} ч` : ""}</span>
         </span>
         ${e.playing || e.paused ? `<span class="shelf__tag mono">${e.playing ? "играю" : "пауза"}</span>` : ""}
-      </a>`).join("")}`).join("");
+      </a>`).join("")}
+    </div>`).join("");
 
 // чипы фильтра: пороги живут здесь и уезжают в разметку атрибутами —
 // app.js их только применяет и второй копии порогов не держит
@@ -618,10 +630,10 @@ const hours = entries.reduce((s, e) => s + (typeof e.fm.hours === "number" ? e.f
 
 // LCP первого экрана — обои первой записи. Браузер узнаёт о них, только разобрав
 // <picture> в конце документа; preload с тем же media поднимает нужный файл в начало
-// очереди. Условие широкого экрана — ровно дополнение NARROW, менять парой
+// очереди. Условия двух предзагрузок взаимно исключают друг друга.
 const preloadLcp = !entries[0] ? "" : [
-  entries[0].poster ? [entries[0].poster, ` media="${NARROW}"`] : null,
-  [entries[0].hero, entries[0].poster ? ' media="(min-width: 48.0625rem)"' : ""],
+  entries[0].poster ? [entries[0].poster, ` media="${POSTER_MEDIA}"`] : null,
+  [entries[0].hero, entries[0].poster ? ` media="not all and ${POSTER_MEDIA}"` : ""],
 ].filter(Boolean).map(([u, m]) => `<link rel="preload" href="${esc(mediaUrl(u))}" as="image"${m}>`).join("\n");
 
 const page = `<!doctype html>
@@ -650,11 +662,13 @@ ${preloadLcp}
 <body id="top">
 <header class="site-head">
   <h1 class="wordmark">Хроника</h1>
-  <span class="mono site-head__now" id="head-now"></span>
-  <span class="mono site-head__sum">${ruGames(games)} · ${ruHours(hours)}</span>
-  <button class="shelf-btn" id="shelf-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Полка — поиск и фильтр по играм">☰<span class="fab-label"> полка</span></button>
+  <span class="site-head__now" id="head-now"><span class="mono" id="head-index"></span><span id="head-game"></span></span>
+  <div class="site-head__tools">
+    <span class="mono site-head__sum">${ruGames(games)} · ${ruHours(hours)}</span>
+    <button class="shelf-btn" id="shelf-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Полка — поиск и фильтр по играм">${I_SHELF}<span class="fab-label">Полка</span></button>
+  </div>
 </header>
-<button class="top-btn" id="top-btn" aria-label="Наверх">↑<span class="fab-label"> наверх</span></button>
+<button class="top-btn" id="top-btn" aria-label="Наверх">${I_TOP}<span class="fab-label">Наверх</span></button>
 <span class="sr-only" id="say" role="status"></span>
 <main>${entries.map(entryHtml).join("")}
 <section class="wall" id="wall" aria-labelledby="wall-h">
@@ -672,23 +686,29 @@ ${preloadLcp}
 </footer>
 <dialog class="shelf" id="shelf" tabindex="-1" aria-labelledby="shelf-title">
   <button class="x" id="shelf-x" aria-label="Закрыть полку">${I_CLOSE}</button>
-  <h2 class="shelf__title" id="shelf-title">Полка</h2>
-  <div class="shelf__find">
-    <input class="shelf__q" id="shelf-q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
-           placeholder="название игры" aria-label="Найти игру"
-           aria-controls="shelf-list" aria-describedby="shelf-hint">
-    <span class="sr-only" id="shelf-hint">Enter открывает выбранную игру. Стрелки вверх и вниз перебирают найденное.</span>
-    <select class="shelf__sort mono" id="shelf-sort" aria-label="Порядок">
-      <option value="date">по дате</option>
-      <option value="score">по оценке</option>
-      <option value="hours">по часам</option>
-    </select>
-    <span class="shelf__count mono" role="status"><span id="shelf-count"></span><span class="sr-only" id="shelf-pick"></span></span>
+  <div class="shelf__heading">
+    <h2 class="shelf__title" id="shelf-title">Полка</h2>
+    <span class="shelf__count mono" role="status"><span id="shelf-count"></span><span class="shelf__pick sr-only" id="shelf-pick"></span></span>
+    <button type="button" class="chip chip--filter chip--reset mono" id="shelf-reset" aria-label="Сбросить поиск и фильтры" hidden>Сбросить</button>
   </div>
-  <details class="shelf__filters" id="shelf-filters">
-    <summary class="shelf__fsum mono">фильтр<span id="shelf-fcount"></span></summary>${filtersHtml}
-    <div class="shelf__row"><button type="button" class="chip chip--filter chip--reset mono" id="shelf-reset" aria-label="Сбросить поиск и фильтры" hidden>сбросить</button></div>
-  </details>
+  <div class="shelf__find">
+    <label class="shelf__search">${I_SEARCH}
+      <input class="shelf__q" id="shelf-q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false"
+             placeholder="Игра или текст записи" aria-label="Найти игру"
+             aria-controls="shelf-list" aria-describedby="shelf-hint">
+    </label>
+    <span class="sr-only" id="shelf-hint">Enter открывает выбранную игру. Стрелки вверх и вниз перебирают найденное.</span>
+    <select class="shelf__sort" id="shelf-sort" aria-label="Порядок">
+      <option value="date">По дате</option>
+      <option value="score">По оценке</option>
+      <option value="hours">По часам</option>
+    </select>
+    <button type="button" class="shelf__fsum" id="shelf-toggle" aria-expanded="false" aria-controls="shelf-filters">
+      ${I_FILTER}<span>Фильтр<span id="shelf-fcount"></span></span>
+    </button>
+  </div>
+  <div class="shelf__filters" id="shelf-filters" hidden>${filtersHtml}
+  </div>
 </dialog>
 <dialog class="lb" id="lb" aria-label="Кадры и видео записи">
   <button class="x" id="lb-x" aria-label="Закрыть кадры">${I_CLOSE}</button>

@@ -48,8 +48,13 @@ const shelfBtn = document.getElementById("shelf-btn");
 const shelfGrid = document.getElementById("shelf-grid");
 const shelfEmpty = document.getElementById("shelf-empty");
 const shelfFilters = document.getElementById("shelf-filters");
+const shelfToggle = document.getElementById("shelf-toggle");
 const shelfFCount = document.getElementById("shelf-fcount");
 const shelfSort = document.getElementById("shelf-sort");
+const showFilters = open => {
+  shelfFilters.hidden = !open;
+  shelfToggle.setAttribute("aria-expanded", String(open));
+};
 const sayBox = document.getElementById("say");                // короткие сообщения скрипта вслух
 const say = msg => { sayBox.textContent = ""; setTimeout(() => sayBox.textContent = msg, 50); };   // кандидат под Enter — вслух, для скринридера
 const shelfItems = [...shelfList.querySelectorAll("a")].map(el => ({
@@ -63,12 +68,11 @@ const shelfItems = [...shelfList.querySelectorAll("a")].map(el => ({
   flags: [el.dataset.coop !== undefined ? "coop" : "", el.dataset.moments ? "moments" : ""].filter(Boolean),
   raw: el.dataset.text ?? "",
 }));
-// заголовок группы и его карточки: заголовок уходит, когда из группы не осталось никого
-const shelfHeads = [...shelfGrid.querySelectorAll(".shelf__head")].map(h => {
-  const items = [];
-  for (let n = h.nextElementSibling; n && !n.classList.contains("shelf__head"); n = n.nextElementSibling) items.push(n);
-  return { h, items };
-});
+// В других сортировках постеры переезжают прямо в сетку. Сохраняем
+// исходный состав каждого года для возврата к хронологии.
+const shelfGroups = [...shelfGrid.querySelectorAll(".shelf__group")].map(group => ({
+  group, items: [...group.querySelectorAll("a")],
+}));
 let shelfHits = shelfItems, shelfPos = 0;
 
 const fold = s => s.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -94,6 +98,12 @@ const rank = (it, q) => {
 // кандидат под Enter есть только пока в поле что-то набрано: пустой фильтр — просто «все записи»
 const shelfHit = () => (shelfQ.value.trim() ? shelfHits[shelfPos] : null);
 
+shelfToggle.addEventListener("click", () => {
+  showFilters(shelfFilters.hidden);
+  // Раскрытие фильтра уменьшает высоту сетки уже после поиска.
+  shelfHit()?.el.scrollIntoView({ block: "nearest" });
+});
+
 const shelfPaint = () => {
   const live = new Set(shelfHits);
   const hit = shelfHit();
@@ -101,11 +111,14 @@ const shelfPaint = () => {
     it.el.classList.toggle("is-off", !live.has(it));
     it.el.classList.toggle("is-hit", it === hit);
   });
-  shelfHeads.forEach(g => g.h.classList.toggle("is-off", !g.items.some(a => !a.classList.contains("is-off"))));
-  // пустой результат — не пустой прямоугольник: сообщение и сброс прямо в сетке
+  shelfGroups.forEach(({ group, items }) => {
+    const count = items.filter(a => !a.classList.contains("is-off")).length;
+    group.hidden = !count || shelfSort.value !== "date";
+    group.style.setProperty("--count", count);
+  });
   shelfEmpty.hidden = shelfHits.length > 0;
   shelfCount.textContent = !shelfQ.value.trim() && !shelfPicked().length ? ""
-    : shelfHits.length ? `${shelfHits.length} из ${shelfItems.length}` : "ничего не нашлось";
+    : `${shelfHits.length} из ${shelfItems.length}`;
   shelfPick.textContent = hit ? `. Enter откроет ${hit.name}` : "";
 };
 
@@ -168,18 +181,9 @@ const shelfFind = () => {
     ? `Полка — поиск и фильтр по играм, фильтров включено: ${on}`
     : "Полка — поиск и фильтр по играм");
   shelfFCount.textContent = on ? ` · ${on}` : "";
-  // копия, а не сам shelfItems: порядок ниже сортируется на месте, и без копии
-  // исходный список перемешался бы навсегда — стрелки в поиске ходили бы не по сетке
   const kept = rows.length
     ? shelfItems.filter(it => rows.every(cs => cs.some(c => chipFits(it, c))))
-    : [...shelfItems];
-  // порядок не по дате: карточки переставляет CSS-свойство order, узлы остаются на месте,
-  // а заголовки групп прячутся — вне хронологии они бы врали
-  const by = shelfSort.value;
-  if (by !== "date") kept.sort((a, b) => (b[by] ?? -1) - (a[by] ?? -1));
-  shelfGrid.classList.toggle("is-sorted", by !== "date");
-  if (by === "date") shelfItems.forEach(it => { it.el.style.order = ""; });
-  else kept.forEach((it, i) => { it.el.style.order = i + 1; });
+    : shelfItems;
   const qs = [...new Set([fold(raw), fold(relayout(raw))])].filter(Boolean);
   // сортировка стабильная — внутри одного ранга порядок остаётся тем же, что в сетке
   shelfHits = raw
@@ -187,24 +191,43 @@ const shelfFind = () => {
       .filter(([, r]) => r > 0).sort((a, b) => b[1] - a[1]).map(([it]) => it)
     : kept;
   shelfPos = 0;
-  shelfHash();
   shelfPaint();
+  // С первого символа видно, какую именно запись откроет Enter, даже если
+  // перед ней в хронологии есть десяток совпадений по тексту.
+  if (shelf.open) {
+    const hit = shelfHit();
+    if (hit) hit.el.scrollIntoView({ block: "center" });
+    else shelfList.scrollTop = 0;
+  }
 };
-shelfSort.addEventListener("change", shelfFind);
+
+// Визуальный порядок и порядок Tab меняются вместе.
+shelfSort.addEventListener("change", () => {
+  const by = shelfSort.value;
+  const byDate = (a, b) => a.el.dataset.navTo - b.el.dataset.navTo;
+  shelfItems.sort(by === "date" ? byDate
+    : (a, b) => (b[by] ?? -1) - (a[by] ?? -1) || byDate(a, b));
+  if (by === "date") shelfGroups.forEach(({ group, items }) => group.append(...items));
+  else shelfGrid.append(...shelfItems.map(it => it.el));
+  shelfFind();
+});
 
 // сброс — и запрос, и чипы: после пустого результата полка возвращается одним нажатием
 const shelfClear = () => {
   shelfQ.value = "";
   shelfChips.forEach(x => x.setAttribute("aria-pressed", "false"));
+  shelfHash();
   shelfFind();
+  if (shelf.open) (matchMedia("(pointer: fine)").matches ? shelfQ : shelfToggle).focus();
 };
+shelfReset.addEventListener("click", shelfClear);
 document.getElementById("shelf-empty-reset").addEventListener("click", shelfClear);
 
 const shelfOpen = focus => {
   shelfFind();
   // свёрнутый фильтр не съедает экран, пока им не пользуются; включённый — раскрыт,
   // иначе непонятно, почему в сетке четыре игры вместо шестнадцати
-  shelfFilters.open = shelfChips.some(c => c.getAttribute("aria-pressed") === "true");
+  showFilters(shelfChips.some(c => c.getAttribute("aria-pressed") === "true"));
   shelf.append(shelfList);
   shelf.showModal();
   shelfBtn.setAttribute("aria-expanded", "true");
@@ -235,18 +258,21 @@ if (location.hash.startsWith("#f=")) {
   // скрытый чип из ссылки не оживает: под него не подходит ни одна запись, и нажатым
   // он дал бы пустую сетку без видимой причины — старая ссылка переживает наполнение дневника
   shelfChips.forEach(c => c.setAttribute("aria-pressed", String(!c.hidden && toks.has(chipTok(c)))));
+  // Нормализуем входящую ссылку один раз. В дальнейшем адрес меняется
+  // при выборе или сбросе чипов, простое открытие полки сохраняет якорь игры.
+  shelfHash();
   shelfOpen(false);
 }
 
-shelf.querySelector(".shelf__filters").addEventListener("click", e => {
+shelfFilters.addEventListener("click", e => {
   const c = e.target.closest(".chip--filter");
   if (!c) return;
-  if (c === shelfReset) { shelfClear(); return; }
   const was = c.getAttribute("aria-pressed") === "true";
   // ряд с data-solo — взаимоисключающий: два порога оценки разом всё равно дают нижний
   if (c.parentElement.hasAttribute("data-solo"))
     c.parentElement.querySelectorAll(".chip--filter").forEach(x => x.setAttribute("aria-pressed", "false"));
   c.setAttribute("aria-pressed", String(!was));
+  shelfHash();
   shelfFind();
 });
 
@@ -519,6 +545,15 @@ lb.addEventListener("close", () => {
 // — «наверх»: появляется, когда читатель отъехал от начала. По глубине прокрутки,
 //   а не по шапке: липкая, она из вида больше не уходит —
 const topBtn = document.getElementById("top-btn");
+// На телефоне плавающая кнопка закрывала оценку и последние слова строки.
+// В шапке для неё и «Полки» отведено постоянное место.
+const compact = matchMedia("(max-width: 48rem)");
+const placeTop = () => {
+  if (compact.matches) shelfBtn.before(topBtn);
+  else document.querySelector(".site-head").after(topBtn);
+};
+placeTop();
+compact.addEventListener("change", placeTop);
 topBtn.addEventListener("click", () => scrollTo({
   top: 0,
   behavior: reduceMotion.matches ? "auto" : "smooth",
@@ -536,14 +571,16 @@ addEventListener("scroll", () => {
 }, { passive: true });
 
 // — scroll-spy: активная запись на полке и в шапке —
-const headNow = document.getElementById("head-now");
+const headIndex = document.getElementById("head-index");
+const headGame = document.getElementById("head-game");
 const stages = document.querySelectorAll("[data-nav]");
 const spy = new IntersectionObserver(es => {
   es.forEach(e => {
     if (!e.isIntersecting) return;
     const i = e.target.dataset.nav;
     // имя записи уже есть в её заголовке — второй копии в атрибуте не заводим
-    headNow.textContent = `${Number(i) + 1} из ${stages.length} · ${e.target.querySelector("h2").textContent}`;
+    headIndex.textContent = `${Number(i) + 1} из ${stages.length}`;
+    headGame.textContent = e.target.querySelector("h2").textContent;
     document.querySelectorAll("[data-nav-to]").forEach(a => {
       const on = a.dataset.navTo === i;
       a.classList.toggle("on", on);
