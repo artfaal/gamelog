@@ -1,0 +1,29 @@
+{
+  "appid": 2929250,
+  "name": "over the hill",
+  "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/8511fad37dfe8ccedee5790c95287fb7d6de9fb9/library_hero.jpg?t=1796289197",
+  "logo": "https://cdn.cloudflare.steamstatic.com/steam/apps/2929250/logo.png",
+  "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/aa93232142ad5e206238a49b003a35d6e9fefb60/library_600x900_2x.jpg?t=1796289197",
+  "posterSmall": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/aa93232142ad5e206238a49b003a35d6e9fefb60/library_600x900.jpg?t=1796289197",
+  "shots": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/d115bf36d8c9e850dac67f55735e897641155fd9/ss_d115bf36d8c9e850dac67f55735e897641155fd9.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/1be192d15a0a8355bbdf93c015044b53c68e3503/ss_1be192d15a0a8355bbdf93c015044b53c68e3503.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/5b34ad76f95d41faeb71478884cf1cc6f008e1c5/ss_5b34ad76f95d41faeb71478884cf1cc6f008e1c5.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/4012446264b216a6266d30b7f50c811c76afaf78/ss_4012446264b216a6266d30b7f50c811c76afaf78.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/e52051b0238166993451eee8613c7f43cfa52bfe/ss_e52051b0238166993451eee8613c7f43cfa52bfe.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/c4c4caaf8b2fc87a0d7037ad74f9ce8b24ef0dce/ss_c4c4caaf8b2fc87a0d7037ad74f9ce8b24ef0dce.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/608308cc49f924700ce78129ad125eb7a7207e01/ss_608308cc49f924700ce78129ad125eb7a7207e01.1920x1080.jpg?t=1796289197",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2929250/f01a60774c9a9d8e5d1629f502941c3709d79c71/ss_f01a60774c9a9d8e5d1629f502941c3709d79c71.1920x1080.jpg?t=1796289197"
+  ],
+  "micro": null,
+  "genres": [
+    "Adventure",
+    "Casual",
+    "Indie",
+    "Racing",
+    "Simulation",
+    "Sports"
+  ],
+  "coop": true,
+  "released": "Oct 14, 2026"
+}

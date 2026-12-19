@@ -1,0 +1,26 @@
+{
+  "appid": 5275590,
+  "name": "Dirt Town",
+  "hero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/f70f90b96b8078c8041fdd1b34750ad273c4c2da/library_hero.jpg?t=1796392453",
+  "logo": null,
+  "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/6ce1124c96cfa948c053162ce696a2e89cb3a71d/library_capsule_2x.jpg?t=1796392453",
+  "posterSmall": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/6ce1124c96cfa948c053162ce696a2e89cb3a71d/library_capsule.jpg?t=1796392453",
+  "shots": [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/ea8d90875e071cce7a8cb9aecc3ad343924eba1e/ss_ea8d90875e071cce7a8cb9aecc3ad343924eba1e.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/b024ae05a0c97c59edcd7ab866552c28237b9cae/ss_b024ae05a0c97c59edcd7ab866552c28237b9cae.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/5872a89d9d96c01bf375470d0238cebe22790425/ss_5872a89d9d96c01bf375470d0238cebe22790425.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/e6ca218a3791cebfe18c5ae9b46f61767b7997cf/ss_e6ca218a3791cebfe18c5ae9b46f61767b7997cf.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/4264ab7cf47c36bb135b3ee52b113b5bbf5eb59d/ss_4264ab7cf47c36bb135b3ee52b113b5bbf5eb59d.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/44cb59e63a77a6c718c23cc8ffed34b0e3e18d9e/ss_44cb59e63a77a6c718c23cc8ffed34b0e3e18d9e.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/86717f5024b90071c43b40fcd1cfb780d82d7f13/ss_86717f5024b90071c43b40fcd1cfb780d82d7f13.1920x1080.jpg?t=1796392453",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/4ada02bfca3988c064f332ba072070f20c45b375/ss_4ada02bfca3988c064f332ba072070f20c45b375.1920x1080.jpg?t=1796392453"
+  ],
+  "micro": null,
+  "genres": [
+    "Indie",
+    "Simulation",
+    "Early Access"
+  ],
+  "coop": true,
+  "released": "Dec 4, 2026"
+}
