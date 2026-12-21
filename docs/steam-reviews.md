@@ -64,6 +64,7 @@ Steam разрешает [русский язык, отрицательные о
 | Pragmata | 3357650 | published | 5,9 ч · 2026-10-14 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/3357650) |
 | Probably Stolen | 4348910 | published | 43,3 ч · 2026-11-12 | [12.11.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/4348910/) |
 | Project Zomboid | 108600 | published | 294,2 ч · 2026-10-14 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/108600) |
+| Schedule I | 3164500 | ready | 26,2 ч · 2026-12-21 | |
 | Slay the Spire 2 | 2868840 | published | 56,8 ч · 2026-10-14 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/2868840) |
 | Space Haven | 979110 | published | 8,2 ч · 2026-10-14 | [15.10.2026 · отзыв](https://steamcommunity.com/id/artfaal/recommended/979110) |
 | Spider-Man | 1817070 | skipped | unknown | |
