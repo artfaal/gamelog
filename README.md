@@ -514,7 +514,7 @@ make test          # тесты генератора и его вспомога�
 make drafts        # сборка с черновиками и проверка результата
 make serve         # та же сборка на http://localhost:8480
 make build guards  # локальная проверка сборки без черновиков
-make deploy        # сборка без черновиков, проверки и rsync на Orion
+make deploy        # сборка без черновиков, проверки и rsync на Ukko
 ```
 
 `make test` запускает `node:test` отдельно от сборки. Тесты проверяют пути к
@@ -671,11 +671,11 @@ genres: [RPG, Adventure]
 
 ## Инфраструктура
 
-- Хостинг: orion, `/var/docker/compose/gamelog/data/` (nginx + caddy-label) —
-  → INFRA-DOCS `servers/orion.md`
+- Хостинг: Ukko, `/var/docker/compose/gamelog/data/` (nginx + caddy-label) —
+  → INFRA-DOCS `servers/ukko.md`
 - DNS: A-запись `games` в Cloudflare (скилл cloudflare-dns)
 - Деплой: `make deploy` (сборка + rsync), CI нет намеренно
-- Заголовки ответа задаёт `nginx.conf` рядом с `docker-compose.yml` на orion
+- Заголовки ответа задаёт `nginx.conf` рядом с `docker-compose.yml` на Ukko
   (в репозитории его нет — правка живёт на сервере):
   - `gzip on` с `gzip_proxied any` для `text/css application/javascript
     image/svg+xml` от 1 КБ. `gzip_proxied any` обязателен: впереди Caddy, он

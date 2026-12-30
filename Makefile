@@ -1,9 +1,9 @@
 # gamelog: check — линт; test — проверки связок и разбора кадров; build — прод-сборка; drafts — черновики; serve — просмотр;
-# deploy — на orion; guards — сторожа собранного; ab — два варианта рядом; hours — сверка часов со Steam; suggest — кандидаты в дневник;
+# deploy — на Ukko; guards — сторожа собранного; ab — два варианта рядом; hours — сверка часов со Steam; suggest — кандидаты в дневник;
 # timeline — когда играл, по ачивкам;
 # video/image — проверка клипов и кадров по политике;
 # refresh — что разошлось со Steam
-DEPLOY_DEST ?= orion.artfaal.ru:/var/docker/compose/gamelog/data/
+DEPLOY_DEST ?= ukko.artfaal.ru:/var/docker/compose/gamelog/data/
 
 check:
 	npm run lint
